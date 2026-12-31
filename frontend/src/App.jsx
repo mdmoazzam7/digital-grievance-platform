@@ -1,3 +1,5 @@
+import { Routes, Route } from "react-router-dom";
+import AdminApp from "./admin/App.jsx";
 import { useEffect, useState } from "react";
 
 import {
@@ -492,7 +494,7 @@ function Placeholder({ title, setActive }) {
   );
 }
 
-export default function App() {
+function UserApp() {
   const [active, setActive] = useState("Overview");
   const [menuOpen, setMenuOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -925,5 +927,14 @@ export default function App() {
         </footer>
       </div>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<UserApp />} />
+      <Route path="/admin/*" element={<AdminApp />} />
+    </Routes>
   );
 }
