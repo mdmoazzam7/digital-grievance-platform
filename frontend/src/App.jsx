@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import Auth from "./Auth";
+import { getCurrentUser, logoutUser } from "./api";
 
 import {
   LayoutDashboard,
@@ -497,6 +499,10 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
+  // Authentication state
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
   // Search state
   const [search, setSearch] = useState("");
 
@@ -649,6 +655,25 @@ export default function App() {
     }
   });
 
+  // Verify the saved login token with the backend
+  useEffect(() => {
+    const verifyUser = async () => {
+      try {
+        const user = await getCurrentUser();
+
+        setCurrentUser(user);
+        setProfileName(user.name || "Citizen User");
+      } catch {
+        logoutUser();
+        setCurrentUser(null);
+      } finally {
+        setAuthLoading(false);
+      }
+    };
+
+    verifyUser();
+  }, []);
+
   useEffect(() => {
     const updateProfile = (event) => {
       setProfileName(event.detail?.fullName || "Citizen User");
@@ -660,6 +685,27 @@ export default function App() {
       window.removeEventListener("civicflow-profile-updated", updateProfile);
     };
   }, []);
+
+  // Show loading screen while checking authentication
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#080F1D] text-white">
+        Loading CivicFlow...
+      </div>
+    );
+  }
+
+  // Show login/register screen if the citizen is not authenticated
+  if (!currentUser) {
+    return (
+      <Auth
+        onAuthenticated={(user) => {
+          setCurrentUser(user);
+          setProfileName(user.name || "Citizen User");
+        }}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#080F1D] text-[#F4F7FC]">
